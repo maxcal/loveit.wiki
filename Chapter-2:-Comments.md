@@ -33,6 +33,7 @@ require 'rails_helper'
 RSpec.describe Comment, type: :model do
   it { should belong_to(:author).class_name('User') }
   it { should belong_to(:comment) }
+  it { should validate_presence_of(:body) }
 end
 ```
 
@@ -56,5 +57,42 @@ RSpec.describe User, type: :model do
   it { should have_many :comments }
 end
 ```
+```RUBY
+# spec/factories/users.rb
+FactoryGirl.define do
+  factory :comment do
+    post
+    author
+    body { FFaker::CheesyLingo.sentence }
+  end
+end
+```
+
+### 2.1.3 Passing the specs
+
+```RUBY
+# app/models/comment.rb
+class Comment < ApplicationRecord
+  belongs_to :post
+  belongs_to :author, class_name: 'User'
+end
+```
+
+```RUBY
+# app/models/post.rb
+class Post < ApplicationRecord
+  # ...
+  has_many :comments
+end
+```
+
+```RUBY
+# app/models/user.rb
+class User < ApplicationRecord
+  # ...
+  has_many :comments, foreign_key: 'author_id'
+end
+```
+
 
 
