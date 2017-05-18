@@ -20,3 +20,40 @@ end
 ```
 
 We can then apply the migration with `rails db:migrate`.
+
+
+### 2.1.2 Associating comments, users and posts.
+
+Lets start by creating some failing specs:
+
+```RUBY
+# spec/models/comment_spec.rb
+require 'rails_helper'
+
+RSpec.describe Comment, type: :model do
+  it { should belong_to(:author).class_name('User') }
+end
+```
+
+```RUBY
+# spec/models/post_spec.rb
+require 'rails_helper'
+
+RSpec.describe Post, type: :model do
+  # ...
+  it { should have_many :comments }
+end
+
+```
+
+```RUBY
+# spec/models/user_spec.rb
+require 'rails_helper'
+
+RSpec.describe User, type: :model do
+  # ...
+  it { should have_many :comments }
+end
+```
+
+
