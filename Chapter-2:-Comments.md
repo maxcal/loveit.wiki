@@ -95,5 +95,100 @@ class User < ApplicationRecord
 end
 ```
 
+## 2.2 Authorizing comments
 
+When using Pundit we authorize resources by creating policies. The rules for our comments are near identical to the rules for posts:
+
+- Any user can comment
+- Authors can modify and destroy their own comments
+
+The failing spec:
+
+```RUBY
+require 'rails_helper'
+require 'pundit/rspec'
+
+RSpec.describe CommentPolicy, type: :policy do
+
+  let(:user) { User.new }
+
+  subject { described_class }
+
+  permissions ".scope" do
+    it "allows all the comments" do
+      expect(policy_scope(User.new).resolve).to eq Comment.all
+    end
+  end
+
+  permissions :show? do
+    it "allows comments to be viewed" do
+      expect(subject).to permit(User.new, Comment.new)
+    end
+  end
+
+  permissions :create? do
+    it "allows any user to create comments" do
+      expect(subject).to permit(User.new)
+    end
+  end
+
+  permissions :update? do
+    it "does not allow any user to update comments" do
+      expect(subject).to_not permit(User.new, Comment.new)
+    end
+    it "allows authors to update comments" do
+      comment = Comment.new(author: User.new)
+      expect(subject).to permit(comment.author, comment)
+    end
+  end
+
+  permissions :destroy? do
+    it "does not allow any user to destroy comments" do
+      expect(subject).to_not permit(User.new, Comment.new)
+    end
+    it "allows authors to destroy comments" do
+      comment = Comment.new(author: User.new)
+      expect(subject).to permit(comment.author, comment)
+    end
+  end
+end
+```
+
+The Policy:
+
+```RUBY
+class CommentPolicy < ApplicationPolicy
+  class Scope < Scope
+    def resolve
+      scope.all
+    end
+  end
+
+  def index?
+    true
+  end
+
+  def show?
+    true
+  end
+
+  def create?
+    true
+  end
+
+  def update?
+    author?
+  end
+
+  def destroy?
+    author?
+  end
+
+  private
+
+  def author?
+    record.author == user
+  end
+end
+```
 
